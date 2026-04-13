@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>邀请订阅</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f5f5;
+    }
+    .header {
+      background-color: #4CAF50;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .container {
+      padding: 15px;
+    }
+    .card {
+      background-color: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+    }
+    h2 {
+      margin-top: 0;
+      color: #333;
+      font-size: 18px;
+      text-align: center;
+    }
+    .section {
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #333;
+    }
+    .item {
+      padding: 10px;
+      background-color: #f9f9f9;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .item-name {
+      font-size: 15px;
+      font-weight: bold;
+    }
+    .item-description {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">邀请订阅</div>
+  <div class="container">
+    <div class="card">
+      <h2>订阅邀请</h2>
+      <p style="text-align: center; color: #666; margin-bottom: 20px;">请确认您要订阅的消息分组和分类</p>
+
+      <% if (groups && groups.length > 0) { %>
+        <div class="section">
+          <div class="section-title">分组</div>
+          <% groups.forEach(group => { %>
+            <div class="item">
+              <div class="item-name"><%= group.name %></div>
+              <div class="item-description"><%= group.description %></div>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+
+      <% if (categories && categories.length > 0) { %>
+        <div class="section">
+          <div class="section-title">分类</div>
+          <% categories.forEach(category => { %>
+            <div class="item">
+              <div class="item-name"><%= category.name %></div>
+              <div class="item-description"><%= category.description %></div>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+
+      <a href="/wechat/invite/subscribe?groups=<%= groupIds %>&categories=<%= categoryIds %>&openid=test_openid&nickname=测试用户" class="btn">确认订阅</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>消息订阅</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f5f5;
+    }
+    .header {
+      background-color: #4CAF50;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .container {
+      padding: 15px;
+    }
+    .user-info {
+      background-color: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+    }
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      margin-right: 15px;
+    }
+    .user-details {
+      flex: 1;
+    }
+    .nickname {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .section {
+      background-color: white;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    .section-title {
+      padding: 15px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .item {
+      padding: 15px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .item:last-child {
+      border-bottom: none;
+    }
+    .item-name {
+      font-size: 15px;
+    }
+    .item-description {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+    }
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 24px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: #4CAF50;
+    }
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+    .loading {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .loading-content {
+      background-color: white;
+      padding: 20px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="loading" id="loading">
+    <div class="loading-content">
+      <p>处理中...</p>
+    </div>
+  </div>
+  <div class="header">消息订阅</div>
+  <div class="container">
+    <div class="user-info">
+      <img src="<%= user.avatar || 'https://via.placeholder.com/60' %>" class="avatar" alt="头像">
+      <div class="user-details">
+        <div class="nickname"><%= user.nickname %></div>
+        <div class="openid">OpenID: <%= user.open_id %></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">分组订阅</div>
+      <% groups.forEach(group => { %>
+        <div class="item">
+          <div>
+            <div class="item-name"><%= group.name %></div>
+            <div class="item-description"><%= group.description %></div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" class="group-toggle" data-id="<%= group.id %>" <%= subscribedTargets.has('group:' + group.id) ? 'checked' : '' %>>
+            <span class="slider"></span>
+          </label>
+        </div>
+      <% }); %>
+    </div>
+
+    <div class="section">
+      <div class="section-title">分类订阅</div>
+      <% categories.forEach(category => { %>
+        <div class="item">
+          <div>
+            <div class="item-name"><%= category.name %></div>
+            <div class="item-description"><%= category.description %></div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" class="category-toggle" data-id="<%= category.id %>" <%= subscribedTargets.has('category:' + category.id) ? 'checked' : '' %>>
+            <span class="slider"></span>
+          </label>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+  <script>
+    // 显示加载中
+    function showLoading() {
+      document.getElementById('loading').style.display = 'flex';
+    }
+
+    // 隐藏加载中
+    function hideLoading() {
+      document.getElementById('loading').style.display = 'none';
+    }
+
+    // 处理分组订阅
+    document.querySelectorAll('.group-toggle').forEach(toggle => {
+      toggle.addEventListener('change', function() {
+        const groupId = this.dataset.id;
+        const isChecked = this.checked;
+
+        showLoading();
+        fetch('/wechat/' + (isChecked ? 'subscribe' : 'unsubscribe'), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            targetType: 'group',
+            targetId: groupId
+          })
+        })
+        .then(response => response.json())
+        .then(data => {
+          hideLoading();
+          if (!data.success) {
+            alert(data.message);
+            this.checked = !isChecked;
+          }
+        })
+        .catch(error => {
+          hideLoading();
+          alert('操作失败，请重试');
+          this.checked = !isChecked;
+        });
+      });
+    });
+
+    // 处理分类订阅
+    document.querySelectorAll('.category-toggle').forEach(toggle => {
+      toggle.addEventListener('change', function() {
+        const categoryId = this.dataset.id;
+        const isChecked = this.checked;
+
+        showLoading();
+        fetch('/wechat/' + (isChecked ? 'subscribe' : 'unsubscribe'), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            targetType: 'category',
+            targetId: categoryId
+          })
+        })
+        .then(response => response.json())
+        .then(data => {
+          hideLoading();
+          if (!data.success) {
+            alert(data.message);
+            this.checked = !isChecked;
+          }
+        })
+        .catch(error => {
+          hideLoading();
+          alert('操作失败，请重试');
+          this.checked = !isChecked;
+        });
+      });
+    });
+  </script>
+</body>
+</html>
